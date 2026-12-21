@@ -1,0 +1,30 @@
+# Environments and secrets
+.venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Generated databases (rebuilt from seed scripts, never committed)
+*.db
+*.sqlite
+*.sqlite3
+
+# Raw evaluation output (summaries in eval/results/ ARE committed)
+eval/results/raw/
