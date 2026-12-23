@@ -1,4 +1,3 @@
-cat > src/support_agent/db/schema.sql << 'EOF'
 -- Business database schema for the support agent simulation.
 -- Conventions: money is INTEGER cents; timestamps are ISO-8601 text
 -- ('YYYY-MM-DDTHH:MM:SS'). Foreign keys are enforced per connection with
@@ -110,4 +109,3 @@ CREATE INDEX idx_payments_order     ON payments (order_id);
 CREATE INDEX idx_refunds_order      ON refunds (order_id);
 CREATE INDEX idx_tickets_customer   ON support_tickets (customer_id);
 CREATE INDEX idx_audit_action       ON audit_log (action);
-EOF
