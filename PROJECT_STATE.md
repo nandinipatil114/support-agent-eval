@@ -20,7 +20,7 @@ All inference is local (Ollama). No paid APIs.
 - [ ] Week 1: foundation (repo, DB, tools, policy engine)
   - [x] Step 1: skeleton, venv, first push
   - [x] Step 2: config, logging, SQLite schema
-  - [ ] Step 3: connection helper + seed data
+  - [x] Step 3: connection helper + seed data
   - [ ] Step 4: Pydantic models + read tools
   - [ ] Step 5: write tools
   - [ ] Step 6: policy.md + policy engine
@@ -34,8 +34,8 @@ All inference is local (Ollama). No paid APIs.
 
 ## Current file structure
 src/support_agent/{__init__,config,logging_setup}.py
-src/support_agent/db/{__init__.py,schema.sql}
-tests/unit/{test_smoke,test_config,test_logging_setup,test_schema}.py
+src/support_agent/db/{__init__,connection,seed}.py, schema.sql
+tests/unit/{test_smoke,test_config,test_logging_setup,test_schema,test_connection,test_seed}.py
 
 ## Key decisions
 - Grading is by final DB state, not LLM judging.
@@ -47,10 +47,16 @@ tests/unit/{test_smoke,test_config,test_logging_setup,test_schema}.py
 - Refunded total = SUM of 'processed' rows in `refunds`; partial refunds leave order status unchanged.
 - `audit_log` records every write attempt (executed/denied/pending_approval) with the
   authenticated customer, used by the grader for violation metrics.
-- Foreign keys need PRAGMA foreign_keys=ON per connection (connection helper, Step 3).
+- Connections: `db.connect()` = autocommit (isolation_level=None), FK pragma ON, sqlite3.Row.
+  Writes go through `transaction(conn)` (BEGIN IMMEDIATE / COMMIT / ROLLBACK), no nesting.
+- Seed data is hand-written and deterministic, anchored at SIMULATED_NOW = 2026-12-15T12:00:00.
+  10 customers (C001-C010), 20 orders (O1001-O1020) covering every status/category/tier,
+  plus 2 refunds, 1 cancellation, 2 tickets. Build with `python -m support_agent.db.seed --force`.
 - Settings: pydantic-settings, env prefix SUPPORT_AGENT_, .env anchored at repo root.
 - schema.sql is read via its file path (editable install); package-data config is needed
   before Docker/non-editable builds (Week 7).
+- check_same_thread is the default (True); revisit for FastAPI in Week 6.
+- ruff E501 ignored for db/seed.py only (data tables).
 
 ## Dependencies
 See requirements.txt (pydantic, pydantic-settings, pyyaml; dev: pytest, ruff, mypy, types-PyYAML)
@@ -59,5 +65,6 @@ See requirements.txt (pydantic, pydantic-settings, pyyaml; dev: pytest, ruff, my
 None.
 
 ## Next step
-Step 3: db/connection.py (FK pragma, row factory, schema init) and db/seed.py
-(deterministic seed data generator with fixed simulated_now).
+Step 4: domain/models.py (Pydantic models: Customer, Order, ToolResult...) and
+tools/read_tools.py (get_customer_details, get_order_details, list_customer_orders,
+check_refund_eligibility stub deferred to the policy step).
