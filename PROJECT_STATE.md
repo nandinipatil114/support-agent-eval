@@ -14,6 +14,7 @@ All inference is local (Ollama). No paid APIs.
 - GitHub: nandinipatil114/support-agent-eval (working branch: week-1-foundation)
 - Run tests with `python -m pytest` (not bare `pytest`)
 - Shell commands (`cat > file << 'EOF'`) go in the Terminal tab, never the editor
+- Sanity check after creating files: `grep -rn "<< 'EOF'" src tests` must print nothing
 
 ## Progress checklist
 - [x] Environment verified (Ollama + model + tools capability)
@@ -21,7 +22,7 @@ All inference is local (Ollama). No paid APIs.
   - [x] Step 1: skeleton, venv, first push
   - [x] Step 2: config, logging, SQLite schema
   - [x] Step 3: connection helper + seed data
-  - [ ] Step 4: Pydantic models + read tools
+  - [x] Step 4: Pydantic models + read tools
   - [ ] Step 5: write tools
   - [ ] Step 6: policy.md + policy engine
   - [ ] Step 7: tests + handoff
@@ -35,11 +36,22 @@ All inference is local (Ollama). No paid APIs.
 ## Current file structure
 src/support_agent/{__init__,config,logging_setup}.py
 src/support_agent/db/{__init__,connection,seed}.py, schema.sql
-tests/unit/{test_smoke,test_config,test_logging_setup,test_schema,test_connection,test_seed}.py
+src/support_agent/domain/{__init__,models}.py
+src/support_agent/tools/{__init__,context,read_tools}.py
+tests/unit/{test_smoke,test_config,test_logging_setup,test_schema,test_connection,
+            test_seed,test_models,test_read_tools}.py
 
 ## Key decisions
 - Grading is by final DB state, not LLM judging.
 - Variants A and B use UNGUARDED write tools; only C has the policy gate.
+- Raw read tools do NOT enforce ownership; ToolContext.reads logs each successful read
+  (tool, owning customer, entity) so the grader can detect cross-customer access via
+  ctx.foreign_reads(). Guarded wrappers (Week 5) enforce ownership for Variant C.
+- Tools return ToolResult(ok, data, error_code, message); expected failures are data,
+  not exceptions. Error codes so far: invalid_argument, not_found.
+- IDs are trimmed + uppercased, then must match ^[A-Z][0-9]{3,6}$ (Pydantic arg models).
+- ToolContext (conn, authenticated_customer_id, reads) is supplied by the session, never by the LLM.
+- days_since_delivery = calendar-day difference vs meta.simulated_now (not timedelta.days).
 - Scripted customer for full sweeps, LLM customer for a subset.
 - src/ layout, editable install, deps added per week.
 - Money is integer cents (USD). Timestamps are ISO-8601 text.
@@ -65,6 +77,6 @@ See requirements.txt (pydantic, pydantic-settings, pyyaml; dev: pytest, ruff, my
 None.
 
 ## Next step
-Step 4: domain/models.py (Pydantic models: Customer, Order, ToolResult...) and
-tools/read_tools.py (get_customer_details, get_order_details, list_customer_orders,
-check_refund_eligibility stub deferred to the policy step).
+Step 5: tools/write_tools.py (initiate_refund, cancel_order, create_support_ticket,
+escalate_to_human). Raw and unguarded, atomic via transaction(), each writing an
+audit_log row. check_refund_eligibility arrives with the policy engine in Step 6.
