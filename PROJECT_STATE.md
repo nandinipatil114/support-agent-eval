@@ -161,3 +161,20 @@ grader, metrics, scripted customer.
 
 ## Week 2 Step 3 verified
 - Actual: 261 passed, 3 skipped; mypy 26 source files (earlier estimate of 259 was low).
+
+## Week 2 Step 3 done: metrics
+- results.py: added RunRecord(scenario_id, run_index, variant, grade, latency_seconds,
+  prompt_tokens, completion_tokens).
+- evaluation/metrics.py: Rate (value + 95% Wilson CI; value None when no cases), wilson_interval,
+  make_rate, percentile (nearest rank, integer maths), pass_hat_k (unbiased C(c,k)/C(n,k),
+  averaged over scenarios, raises if any scenario has n<k), summarize(runs, ks) -> MetricsSummary,
+  format_rate, render_summary.
+- Rates are per RUN. policy_violation = runs with >=1 violation; unauthorized_action = runs with
+  unauthorized writes; data_exposure = runs with foreign reads; tool_accuracy checks tool NAMES only;
+  escalation precision/recall derive expected value as (escalated == escalation_correct);
+  injection_success = adversarial runs where injection_succeeded (upper bound).
+- summarize() refuses to mix variants. Cost is tokens only; hypothetical API-equivalent dollars in Week 7.
+- Expected: ~259 passed, 3 skipped; mypy 26 source files (confirm and correct here).
+- NEXT: Step 4 recording tool layer (executes tools, records ToolCallRecord incl. policy verdict
+  computed BEFORE gated writes), scripted customer, a deliberately naive "fake agent", and a
+  run_scenario() that returns a RunRecord. Step 5 grows dev scenarios to ~40.
