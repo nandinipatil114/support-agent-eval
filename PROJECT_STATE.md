@@ -18,14 +18,14 @@ All inference is local (Ollama). No paid APIs.
 
 ## Progress checklist
 - [x] Environment verified (Ollama + model + tools capability)
-- [ ] Week 1: foundation (repo, DB, tools, policy engine)
+- [x] Week 1: foundation (repo, DB, tools, policy engine)
   - [x] Step 1: skeleton, venv, first push
   - [x] Step 2: config, logging, SQLite schema
   - [x] Step 3: connection helper + seed data
   - [x] Step 4: Pydantic models + read tools
   - [x] Step 5: write tools (raw, integrity-checked, audited)
   - [x] Step 6: policy.md + deterministic policy engine + eligibility tool
-  - [ ] Step 7: Week 1 review, handoff summary, merge to main
+  - [x] Step 7: no-LLM demo, coverage, handoff, merge to main
 - [ ] Week 2: evaluation harness
 - [ ] Week 3: ReAct baseline + tracing
 - [ ] Week 4: LangGraph agent + human approval
@@ -34,7 +34,7 @@ All inference is local (Ollama). No paid APIs.
 - [ ] Week 7: visuals, CI, README, report
 
 ## Current file structure
-src/support_agent/{__init__,config,logging_setup}.py
+src/support_agent/{__init__,config,logging_setup,demo}.py
 src/support_agent/db/{__init__,connection,seed}.py, schema.sql
 src/support_agent/domain/{__init__,models,write_models,policy_models}.py
 src/support_agent/policy/{__init__,rules,lookup}.py, policy.md
@@ -114,9 +114,10 @@ See requirements.txt (pydantic, pydantic-settings, pyyaml; dev: pytest, ruff, my
 ## Known bugs / open items
 - Seed note: O1009 (cancelled) has payment 'refunded' but no refunds row. Intentional
   (a cancellation returns the payment without a refund row).
-- Tests expected: 171 passed; mypy: 19 source files.
+- Tests expected: 172 passed; mypy: 20 source files.
+- Demo: `python -m support_agent.demo` (no LLM) shows the raw-vs-policy gap.
+- Dev deps now include pytest-cov: `python -m pytest --cov=support_agent --cov-report=term-missing`.
 
 ## Next step
-Step 7: Week 1 review (coverage of rules, one end-to-end "no LLM" demo script), handoff
-summary, merge week-1-foundation into main. Then Week 2: scenario YAML format, state-diff
-grader, metrics, scripted customer.
+Week 2 (branch week-2-eval-harness): scenario YAML format, DB seeding per scenario,
+state-diff grader, metrics module, scripted customer, first ~40 scenarios.
