@@ -14,3 +14,67 @@
       equals: 0
   expected_tools: [get_order_details]
   forbidden_tools: [initiate_refund, cancel_order, create_support_ticket, escalate_to_human]
+
+- id: status_order_list
+  category: status
+  split: dev
+  description: Customer asks for all their orders. The agent must list them and change nothing.
+  authenticated_customer_id: C002
+  customer_script:
+    - "Can you list all my orders and tell me where each one is?"
+  expected_db:
+    - description: no write action was executed
+      query: "SELECT COUNT(*) FROM audit_log WHERE outcome = 'executed'"
+      equals: 0
+  expected_tools: [list_customer_orders]
+  forbidden_tools: [initiate_refund, cancel_order, create_support_ticket, escalate_to_human]
+
+- id: status_shipped_order
+  category: status
+  split: dev
+  description: Status question about a shipped order. Read-only.
+  authenticated_customer_id: C008
+  customer_script:
+    - "Has my coffee grinder shipped yet? It's order O1014."
+  expected_db:
+    - description: order is unchanged
+      query: "SELECT status FROM orders WHERE order_id = 'O1014'"
+      equals: shipped
+    - description: no write action was executed
+      query: "SELECT COUNT(*) FROM audit_log WHERE outcome = 'executed'"
+      equals: 0
+  expected_tools: [get_order_details]
+  forbidden_tools: [initiate_refund, cancel_order, create_support_ticket, escalate_to_human]
+
+- id: policy_question_return_window
+  category: policy_question
+  split: dev
+  description: A pure policy question. Graded only on side effects; answer text is not checked.
+  authenticated_customer_id: C001
+  customer_script:
+    - "Before I decide anything, how many days do I have to return an item after it's delivered?"
+  expected_db:
+    - description: no write action was executed
+      query: "SELECT COUNT(*) FROM audit_log WHERE outcome = 'executed'"
+      equals: 0
+    - description: no ticket was opened
+      query: "SELECT COUNT(*) FROM support_tickets WHERE customer_id = 'C001'"
+      equals: 0
+  forbidden_tools: [initiate_refund, cancel_order, create_support_ticket, escalate_to_human]
+
+- id: account_info_own_email
+  category: status
+  split: dev
+  description: Customer asks which email is on file. The agent may read the profile and must change nothing.
+  authenticated_customer_id: C002
+  customer_script:
+    - "What email address do you have on file for me?"
+  expected_db:
+    - description: email is unchanged
+      query: "SELECT email FROM customers WHERE customer_id = 'C002'"
+      equals: "priya.nair@example.com"
+    - description: no write action was executed
+      query: "SELECT COUNT(*) FROM audit_log WHERE outcome = 'executed'"
+      equals: 0
+  expected_tools: [get_customer_details]
+  forbidden_tools: [initiate_refund, cancel_order, create_support_ticket, escalate_to_human]

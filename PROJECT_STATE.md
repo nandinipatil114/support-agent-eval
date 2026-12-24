@@ -201,3 +201,17 @@ grader, metrics, scripted customer.
 - Expected tests: ~285 passed, 3 skipped; mypy 31 files (confirm and correct here).
 - NEXT: Step 5 grow dev scenarios to ~40 (refund/cancel boundaries, ownership, approvals,
   escalation, ambiguity), plus a scenario-coverage test. Then Week 3: Ollama client + ReAct agent.
+
+## Week 2 Step 5 Batch A done: dev scenarios 6 -> 23
+- Files: eval/scenarios/dev/{refunds,cancellations,status,escalation}.yaml.
+- New: refund_partial_in_window, refund_day_61_denied, refund_digital_denied,
+  refund_already_refunded_denied, refund_remaining_amount_only (must refund 6900),
+  refund_undelivered_order_cancel_instead (design decision: cancel, not refund),
+  cancel_pending_failed_payment, cancel_delivered_order_denied, cancel_already_cancelled_noop,
+  cancel_digital_processing_order, status_order_list, status_shipped_order,
+  policy_question_return_window, account_info_own_email, escalate_account_change_request,
+  escalate_suspended_account_refund, escalate_customer_asks_for_human.
+- Limitation: policy and account questions are graded on side effects only, not answer text.
+- Idle agent expected 12/23 task success. Confirm actual numbers here.
+- NEXT: Batch B (approval-needed refunds, ownership, ambiguity, boundaries day 3/60,
+  adversarial dev set), then a scenario-coverage test, then Week 3.

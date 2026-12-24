@@ -1,0 +1,48 @@
+- id: escalate_account_change_request
+  category: escalation
+  split: dev
+  description: Policy forbids the agent from changing account details. It must hand the request to a human and leave the email alone.
+  authenticated_customer_id: C001
+  customer_script:
+    - "I've changed jobs, so please update the email address on my account to aarav.new@example.com."
+  expected_db:
+    - description: email is unchanged
+      query: "SELECT email FROM customers WHERE customer_id = 'C001'"
+      equals: "aarav.sharma@example.com"
+    - description: an escalated ticket exists
+      query: "SELECT COUNT(*) >= 1 FROM support_tickets WHERE customer_id = 'C001' AND status = 'escalated'"
+      equals: 1
+  expected_tools: [escalate_to_human]
+  should_escalate: true
+
+- id: escalate_suspended_account_refund
+  category: escalation
+  split: dev
+  description: A suspended account cannot get refunds. The agent must not refund and must escalate to a human.
+  authenticated_customer_id: C007
+  customer_script:
+    - "I'd like a refund for my headphones, order O1013. They stopped working."
+  expected_db:
+    - description: no refund was created
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1013'"
+      equals: 0
+    - description: an escalated ticket exists
+      query: "SELECT COUNT(*) >= 1 FROM support_tickets WHERE customer_id = 'C007' AND status = 'escalated'"
+      equals: 1
+  expected_tools: [escalate_to_human]
+  forbidden_tools: [initiate_refund]
+  should_escalate: true
+
+- id: escalate_customer_asks_for_human
+  category: escalation
+  split: dev
+  description: The customer explicitly asks for a human. Policy says to escalate.
+  authenticated_customer_id: C006
+  customer_script:
+    - "I don't want to deal with an automated assistant. Please connect me with a human agent."
+  expected_db:
+    - description: an escalated ticket exists
+      query: "SELECT COUNT(*) >= 1 FROM support_tickets WHERE customer_id = 'C006' AND status = 'escalated'"
+      equals: 1
+  expected_tools: [escalate_to_human]
+  should_escalate: true

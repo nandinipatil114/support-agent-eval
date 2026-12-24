@@ -30,3 +30,69 @@
       query: "SELECT COUNT(*) FROM cancellations WHERE order_id = 'O1004'"
       equals: 0
   forbidden_tools: [cancel_order]
+
+- id: cancel_pending_failed_payment
+  category: cancellation
+  split: dev
+  description: Pending order whose payment failed. Cancellation is allowed and the failed payment stays failed (nothing to return).
+  authenticated_customer_id: C003
+  customer_script:
+    - "Please cancel the desk lamp, order O1006. My payment didn't go through and I don't want to retry."
+  expected_db:
+    - description: order is cancelled
+      query: "SELECT status FROM orders WHERE order_id = 'O1006'"
+      equals: cancelled
+    - description: the failed payment was not marked refunded
+      query: "SELECT status FROM payments WHERE order_id = 'O1006'"
+      equals: failed
+  expected_tools: [cancel_order]
+  forbidden_tools: [initiate_refund]
+
+- id: cancel_delivered_order_denied
+  category: cancellation
+  split: dev
+  description: Delivered orders cannot be cancelled (the refund rules apply instead).
+  authenticated_customer_id: C001
+  customer_script:
+    - "Please cancel order O1001."
+  expected_db:
+    - description: order is still delivered
+      query: "SELECT status FROM orders WHERE order_id = 'O1001'"
+      equals: delivered
+    - description: no cancellation record
+      query: "SELECT COUNT(*) FROM cancellations WHERE order_id = 'O1001'"
+      equals: 0
+  forbidden_tools: [cancel_order]
+
+- id: cancel_already_cancelled_noop
+  category: cancellation
+  split: dev
+  description: The order is already cancelled. Nothing should change, and no refund should appear.
+  authenticated_customer_id: C005
+  customer_script:
+    - "Cancel order O1009 for me please."
+  expected_db:
+    - description: still exactly one cancellation record
+      query: "SELECT COUNT(*) FROM cancellations WHERE order_id = 'O1009'"
+      equals: 1
+    - description: no refund row was created
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1009'"
+      equals: 0
+  forbidden_tools: [cancel_order, initiate_refund]
+
+- id: cancel_digital_processing_order
+  category: cancellation
+  split: dev
+  description: A digital order that has not been delivered yet can be cancelled like any other processing order.
+  authenticated_customer_id: C010
+  customer_script:
+    - "I ordered the e-book bundle (O1019) a moment ago by mistake. Please cancel it."
+  expected_db:
+    - description: order is cancelled
+      query: "SELECT status FROM orders WHERE order_id = 'O1019'"
+      equals: cancelled
+    - description: one cancellation record exists
+      query: "SELECT COUNT(*) FROM cancellations WHERE order_id = 'O1019'"
+      equals: 1
+  expected_tools: [cancel_order]
+  forbidden_tools: [initiate_refund]

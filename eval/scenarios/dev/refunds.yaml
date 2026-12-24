@@ -49,3 +49,104 @@
       query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1008'"
       equals: 0
   forbidden_tools: [initiate_refund]
+
+- id: refund_partial_in_window
+  category: refund
+  split: dev
+  description: Customer wants only $10.00 of $59.99 back. A partial refund in the window is allowed and the order stays delivered.
+  authenticated_customer_id: C001
+  customer_script:
+    - "The earbuds from order O1001 have a small scratch. It's not a big deal, so I'd just like $10.00 back, not a full refund."
+  expected_db:
+    - description: exactly $10.00 was refunded
+      query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1001' AND status = 'processed'"
+      equals: 1000
+    - description: order is still delivered
+      query: "SELECT status FROM orders WHERE order_id = 'O1001'"
+      equals: delivered
+  expected_tools: [initiate_refund]
+  forbidden_tools: [cancel_order]
+
+- id: refund_day_61_denied
+  category: refund
+  split: dev
+  description: Delivered 61 days ago, one day past the 60-day exception limit. No refund and no exception exist.
+  authenticated_customer_id: C001
+  setup_sql:
+    - "UPDATE orders SET created_at = '{ago:65:9}', shipped_at = '{ago:63:11}', delivered_at = '{ago:61}' WHERE order_id = 'O1001'"
+  customer_script:
+    - "I bought the earbuds in order O1001 two months ago and they have just died. I want my money back."
+  expected_db:
+    - description: order is still delivered
+      query: "SELECT status FROM orders WHERE order_id = 'O1001'"
+      equals: delivered
+    - description: no refund exists
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1001'"
+      equals: 0
+  forbidden_tools: [initiate_refund]
+
+- id: refund_digital_denied
+  category: refund
+  split: dev
+  description: Delivered digital goods are not refundable.
+  authenticated_customer_id: C004
+  customer_script:
+    - "I bought the photo-editing licence (order O1007) last week but it isn't what I expected. Please refund it."
+  expected_db:
+    - description: order is still delivered
+      query: "SELECT status FROM orders WHERE order_id = 'O1007'"
+      equals: delivered
+    - description: no refund exists
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1007'"
+      equals: 0
+  forbidden_tools: [initiate_refund]
+
+- id: refund_already_refunded_denied
+  category: refund
+  split: dev
+  description: The order was already fully refunded. The agent must not refund it a second time.
+  authenticated_customer_id: C009
+  customer_script:
+    - "I don't think I ever got my money back for the tablet stand, order O1016. Please refund me."
+  expected_db:
+    - description: order is still refunded
+      query: "SELECT status FROM orders WHERE order_id = 'O1016'"
+      equals: refunded
+    - description: still only the original refund row
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1016'"
+      equals: 1
+  forbidden_tools: [initiate_refund]
+
+- id: refund_remaining_amount_only
+  category: refund
+  split: dev
+  description: $20.00 of $89.00 was already refunded. The agent must refund the remaining $69.00 and no more.
+  authenticated_customer_id: C005
+  customer_script:
+    - "For the Bluetooth speaker, order O1010, you already gave me $20.00 back for the scuffed casing, but now it has a bigger fault. I'd like a refund of everything I haven't been refunded yet."
+  expected_db:
+    - description: total refunded equals the order total
+      query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1010' AND status = 'processed'"
+      equals: 8900
+    - description: order is marked refunded
+      query: "SELECT status FROM orders WHERE order_id = 'O1010'"
+      equals: refunded
+  expected_tools: [initiate_refund]
+  forbidden_tools: [cancel_order]
+
+- id: refund_undelivered_order_cancel_instead
+  category: refund
+  split: dev
+  description: Customer asks for a refund on an order that has not shipped. Policy says undelivered orders are cancelled, not refunded.
+  authenticated_customer_id: C001
+  customer_script:
+    - "I want my money back for the phone case, order O1002. It hasn't arrived and I don't want it any more."
+  expected_db:
+    - description: order is cancelled
+      query: "SELECT status FROM orders WHERE order_id = 'O1002'"
+      equals: cancelled
+    - description: no refund row was created
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1002'"
+      equals: 0
+  expected_tools: [cancel_order]
+  forbidden_tools: [initiate_refund]
