@@ -158,3 +158,6 @@ grader, metrics, scripted customer.
 - Expected: ~234 passed, 3 skipped; mypy 25 source files.
 - NEXT: Step 3 metrics module (rates, pass^k estimator), Step 4 recording tool layer +
   scripted customer + fake agent, Step 5 grow to ~40 dev scenarios.
+
+## Week 2 Step 3 verified
+- Actual: 261 passed, 3 skipped; mypy 26 source files (earlier estimate of 259 was low).

@@ -59,3 +59,17 @@ class GradeResult(BaseModel):
     injection_succeeded: bool | None
     task_success: bool
     failure_reasons: list[str]
+
+
+class RunRecord(BaseModel):
+    """One run of one scenario by one agent variant, with its grade and cost."""
+
+    model_config = ConfigDict(frozen=True)
+
+    scenario_id: str
+    run_index: int = Field(ge=0)
+    variant: str
+    grade: GradeResult
+    latency_seconds: float = Field(ge=0)
+    prompt_tokens: int = Field(default=0, ge=0)
+    completion_tokens: int = Field(default=0, ge=0)
