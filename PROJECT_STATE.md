@@ -123,3 +123,20 @@ grader, metrics, scripted customer.
 
 ## Week 2 Step 1 verified
 - Actual: 217 passed, 3 skipped; mypy 23 source files (earlier estimate of 218/24 was off).
+
+## Week 2 log (latest status; supersedes "Next step" above)
+- Branch: week-2-eval-harness
+- Step 1 done: src/support_agent/evaluation/{scenario,environment,loader}.py,
+  eval/scenarios/{dev,test}/, 6 sample dev scenarios, tests (expect ~218 passed, mypy 24 files).
+- Scenario = id, category, split, description, authenticated_customer_id, setup_sql
+  (with {ago:DAYS[:HOUR]} placeholders against the simulated clock), customer_script,
+  optional persona, expected_db (list of single-value SELECT assertions with `equals`),
+  expected_tools, forbidden_tools, should_escalate. Unknown fields are rejected.
+- Loader requires files under eval/scenarios/dev|test and checks folder == split field.
+  Duplicate ids rejected. Tune only on dev; test split is for final numbers.
+- build_scenario_db(scenario) = fresh in-memory seeded DB + setup_sql; sqlite3.Warning is
+  caught too (Python 3.11 raises it for multi-statement strings).
+- Evaluation code lives in src/support_agent/evaluation/ (importable); eval/ holds data only.
+- NEXT: Step 2 state-diff grader (run assertions; detect forbidden/unauthorized writes from
+  audit_log and ToolContext.foreign_reads()), Step 3 metrics (incl. pass^k), Step 4 scripted
+  customer + fake agent, Step 5 grow to ~40 dev scenarios.
