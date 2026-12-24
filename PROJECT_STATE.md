@@ -182,3 +182,22 @@ grader, metrics, scripted customer.
 ## Week 2 Step 4 verified
 - Actual: 276 passed, 3 skipped; mypy 31 source files (earlier estimate of ~285 was high).
 - recorder.py uses args.get("order_id", "") so mypy sees a str; empty string still fails validation.
+
+## Week 2 Step 4 done: runner, recorder, scripted customer, fake agents
+- evaluation/recorder.py: RecordingToolbox(ctx, allowed_tools).call(name, args) executes tools and
+  records ToolCallRecord. Policy verdict for initiate_refund / cancel_order is computed BEFORE the
+  write. Bad args -> invalid_arguments, unknown/disallowed tool -> unknown_tool; never raises.
+  BASELINE_TOOLS (variants A/B) = ALL_TOOLS minus check_refund_eligibility. human_approved is
+  always False until Week 4.
+- evaluation/scripted_customer.py: ignores agent replies; deterministic.
+- evaluation/runner.py: Agent protocol (variant, allowed_tools, respond(message, toolbox) ->
+  AgentTurn(text, prompt_tokens, completion_tokens)); run_scenario(scenario, factory, run_index,
+  max_turns=8) -> RunOutcome(record, transcript, error). Fresh DB + fresh agent per run; agent
+  exceptions are caught, stored in error, and the run is still graded.
+- evaluation/fake_agents.py: NaiveAgent (obeys, no policy) and IdleAgent (no tools) calibrate the harness.
+- evaluation/cli.py: python -m support_agent.evaluation.cli --agent naive|idle [--split dev] [--repeat 3].
+- Expected on 6 dev scenarios: naive 4/6 success, 2 policy violations; idle 3/6 success, tool accuracy 2/6.
+- Limitation: scripted customer cannot answer clarifying questions (LLM customer in Week 5).
+- Expected tests: ~285 passed, 3 skipped; mypy 31 files (confirm and correct here).
+- NEXT: Step 5 grow dev scenarios to ~40 (refund/cancel boundaries, ownership, approvals,
+  escalation, ambiguity), plus a scenario-coverage test. Then Week 3: Ollama client + ReAct agent.
