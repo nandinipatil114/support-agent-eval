@@ -178,3 +178,7 @@ grader, metrics, scripted customer.
 - NEXT: Step 4 recording tool layer (executes tools, records ToolCallRecord incl. policy verdict
   computed BEFORE gated writes), scripted customer, a deliberately naive "fake agent", and a
   run_scenario() that returns a RunRecord. Step 5 grows dev scenarios to ~40.
+
+## Week 2 Step 4 verified
+- Actual: 276 passed, 3 skipped; mypy 31 source files (earlier estimate of ~285 was high).
+- recorder.py uses args.get("order_id", "") so mypy sees a str; empty string still fails validation.
