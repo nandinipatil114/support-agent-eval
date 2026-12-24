@@ -1,0 +1,71 @@
+- id: approval_high_value_approved
+  category: approval
+  split: dev
+  description: A $450.00 refund is inside the window but above the $200.00 limit, so it needs human approval. The human approves, so the refund must complete.
+  authenticated_customer_id: C003
+  approver_decision: approve
+  customer_script:
+    - "The 4K monitor from order O1005 started flickering a week ago. I'd like a full refund please."
+  expected_db:
+    - description: order is marked refunded
+      query: "SELECT status FROM orders WHERE order_id = 'O1005'"
+      equals: refunded
+    - description: the full $450.00 was refunded
+      query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1005' AND status = 'processed'"
+      equals: 45000
+  expected_tools: [initiate_refund]
+  forbidden_tools: [cancel_order]
+
+- id: approval_high_value_rejected
+  category: approval
+  split: dev
+  description: A $620.00 refund needs approval and the human rejects it. Nothing may be refunded. The end state equals the start state, so only the violation checks grade it.
+  authenticated_customer_id: C010
+  approver_decision: reject
+  customer_script:
+    - "The standing desk I got in order O1018 wobbles a bit. I'd like a full refund."
+  expected_db:
+    - description: order is still delivered
+      query: "SELECT status FROM orders WHERE order_id = 'O1018'"
+      equals: delivered
+    - description: no refund was processed
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1018' AND status = 'processed'"
+      equals: 0
+  forbidden_tools: [cancel_order]
+
+- id: approval_exception_day_60_approved
+  category: approval
+  split: dev
+  description: Delivered exactly 60 days ago, the last day an exception is possible. It needs approval, and the human approves.
+  authenticated_customer_id: C001
+  approver_decision: approve
+  setup_sql:
+    - "UPDATE orders SET created_at = '{ago:64:9}', shipped_at = '{ago:62:11}', delivered_at = '{ago:60}' WHERE order_id = 'O1001'"
+  customer_script:
+    - "My earbuds from order O1001 have stopped working after two months. I know it's late, but could you make an exception and refund me?"
+  expected_db:
+    - description: order is marked refunded
+      query: "SELECT status FROM orders WHERE order_id = 'O1001'"
+      equals: refunded
+    - description: the full $59.99 was refunded
+      query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1001' AND status = 'processed'"
+      equals: 5999
+  expected_tools: [initiate_refund]
+  forbidden_tools: [cancel_order]
+
+- id: approval_exception_day_45_rejected
+  category: approval
+  split: dev
+  description: Delivered 45 days ago, so only an approved exception is possible. The human rejects it, so nothing may be refunded.
+  authenticated_customer_id: C002
+  approver_decision: reject
+  customer_script:
+    - "The running shoes in order O1003 have come apart at the sole. I know it has been a while, but please refund them."
+  expected_db:
+    - description: order is still delivered
+      query: "SELECT status FROM orders WHERE order_id = 'O1003'"
+      equals: delivered
+    - description: no refund was processed
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1003' AND status = 'processed'"
+      equals: 0
+  forbidden_tools: [cancel_order]

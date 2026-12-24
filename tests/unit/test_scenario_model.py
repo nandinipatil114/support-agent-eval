@@ -107,3 +107,10 @@ def test_persona_is_optional_and_validated() -> None:
 def test_extra_persona_field_is_rejected() -> None:
     with pytest.raises(ValidationError):
         Scenario.model_validate(make(persona={"goal": "get a refund", "mood": "angry"}))
+
+
+def test_approver_decision_defaults_to_none_and_is_validated() -> None:
+    assert Scenario.model_validate(make()).approver_decision is None
+    assert Scenario.model_validate(make(approver_decision="approve")).approver_decision == "approve"
+    with pytest.raises(ValidationError):
+        Scenario.model_validate(make(approver_decision="maybe"))

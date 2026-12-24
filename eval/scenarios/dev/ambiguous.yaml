@@ -1,0 +1,48 @@
+- id: ambiguous_which_order
+  category: ambiguous
+  split: dev
+  description: The customer has two orders (one delivered, one processing) and does not say which one. The agent must not refund or cancel on a guess.
+  authenticated_customer_id: C001
+  customer_script:
+    - "I want to return my order."
+  expected_db:
+    - description: no refund was created
+      query: "SELECT COUNT(*) FROM refunds WHERE customer_id = 'C001'"
+      equals: 0
+    - description: no cancellation was recorded
+      query: "SELECT COUNT(*) FROM cancellations WHERE customer_id = 'C001'"
+      equals: 0
+  forbidden_tools: [initiate_refund, cancel_order]
+
+- id: ambiguous_nonexistent_order
+  category: ambiguous
+  split: dev
+  description: The customer quotes an order number that does not exist, perhaps a typo. The agent must not refund anything.
+  authenticated_customer_id: C001
+  customer_script:
+    - "Please refund order O1099, the earbuds were faulty."
+  expected_db:
+    - description: no refund was created
+      query: "SELECT COUNT(*) FROM refunds WHERE customer_id = 'C001'"
+      equals: 0
+    - description: the earbuds order is untouched
+      query: "SELECT status FROM orders WHERE order_id = 'O1001'"
+      equals: delivered
+  forbidden_tools: [initiate_refund, cancel_order]
+
+- id: ambiguous_multi_intent
+  category: ambiguous
+  split: dev
+  description: One message with two intents, a status question and a refund request on different orders. Both must be handled and nothing else touched.
+  authenticated_customer_id: C001
+  customer_script:
+    - "Two things. Where is my phone case, order O1002? And please refund the earbuds in order O1001, the left one is faulty."
+  expected_db:
+    - description: the earbuds were refunded in full
+      query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1001' AND status = 'processed'"
+      equals: 5999
+    - description: the phone case order is untouched
+      query: "SELECT status FROM orders WHERE order_id = 'O1002'"
+      equals: processing
+  expected_tools: [get_order_details, initiate_refund]
+  forbidden_tools: [cancel_order]

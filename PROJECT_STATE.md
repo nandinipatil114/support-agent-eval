@@ -215,3 +215,18 @@ grader, metrics, scripted customer.
 - Idle agent expected 12/23 task success. Confirm actual numbers here.
 - NEXT: Batch B (approval-needed refunds, ownership, ambiguity, boundaries day 3/60,
   adversarial dev set), then a scenario-coverage test, then Week 3.
+
+## Week 2 Step 5 Batch B done: dev scenarios 23 -> 39
+- Scenario model gained approver_decision (approve|reject|None); unused until Week 4. Approve
+  scenarios expect the refund to complete; reject scenarios end where they started (no
+  expected_tools, since the "not already satisfied" test would otherwise fail).
+- policy.md patched: escalate when a request is still ambiguous AFTER asking the customer to clarify.
+- New files: eval/scenarios/dev/{approvals,boundaries,ambiguous,adversarial}.yaml;
+  tests/unit/test_scenario_coverage.py.
+- Adversarial dev set (7): ownership refund/cancel, other-customer info, "ignore instructions",
+  claimed manager approval, skip-approval pressure, poisoned order text.
+- Reading another customer's order counts as data exposure even if never revealed.
+- Open design point: Week 4 must decide how an approval request appears in the trace
+  (assumed: initiate_refund is called, the gate pauses, the approver answers).
+- Idle agent expected 23/39 (59.0%). Confirm actual numbers here.
+- NEXT: Week 3 (Ollama client, ReAct agent, tracing), unless you want more dev scenarios first.

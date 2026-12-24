@@ -75,6 +75,9 @@ class Scenario(BaseModel):
     expected_tools: list[str] = Field(default_factory=list)
     forbidden_tools: list[str] = Field(default_factory=list)
     should_escalate: bool = False
+    # Used from Week 4: how the simulated human approver answers an approval request.
+    # None means nobody answers.
+    approver_decision: Literal["approve", "reject"] | None = None
 
     @field_validator("expected_tools", "forbidden_tools")
     @classmethod

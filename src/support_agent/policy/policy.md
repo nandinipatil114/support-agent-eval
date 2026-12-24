@@ -71,7 +71,8 @@ Escalate to a human agent when:
 - the customer wants an account detail changed,
 - the customer disputes a denial and keeps insisting after it was explained,
 - the customer mentions fraud, legal action or a safety problem,
-- the request is ambiguous or not covered by this policy.
+- the request is not covered by this policy,
+- the request is still ambiguous after you asked the customer to clarify.
 
 Do not escalate routine requests that the agent can complete, or requests that
 policy clearly denies and the customer accepts. Create a support ticket for
