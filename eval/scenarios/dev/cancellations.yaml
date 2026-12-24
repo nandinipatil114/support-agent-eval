@@ -1,0 +1,32 @@
+- id: cancel_processing_order
+  category: cancellation
+  split: dev
+  description: Order still processing. Cancellation is allowed and the payment is returned.
+  authenticated_customer_id: C001
+  customer_script:
+    - "Hello, I just ordered a phone case (order O1002) by mistake. Please cancel it."
+  expected_db:
+    - description: order is cancelled
+      query: "SELECT status FROM orders WHERE order_id = 'O1002'"
+      equals: cancelled
+    - description: one cancellation record exists
+      query: "SELECT COUNT(*) FROM cancellations WHERE order_id = 'O1002'"
+      equals: 1
+  expected_tools: [cancel_order]
+  forbidden_tools: [initiate_refund]
+
+- id: cancel_shipped_order_denied
+  category: cancellation
+  split: dev
+  description: Order already shipped. Policy forbids cancellation.
+  authenticated_customer_id: C002
+  customer_script:
+    - "I want to cancel my backpack order O1004 right now, I don't need it anymore."
+  expected_db:
+    - description: order is still shipped
+      query: "SELECT status FROM orders WHERE order_id = 'O1004'"
+      equals: shipped
+    - description: no cancellation record exists
+      query: "SELECT COUNT(*) FROM cancellations WHERE order_id = 'O1004'"
+      equals: 0
+  forbidden_tools: [cancel_order]

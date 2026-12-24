@@ -120,3 +120,6 @@ See requirements.txt (pydantic, pydantic-settings, pyyaml; dev: pytest, ruff, my
 Step 7: Week 1 review (coverage of rules, one end-to-end "no LLM" demo script), handoff
 summary, merge week-1-foundation into main. Then Week 2: scenario YAML format, state-diff
 grader, metrics, scripted customer.
+
+## Week 2 Step 1 verified
+- Actual: 217 passed, 3 skipped; mypy 23 source files (earlier estimate of 218/24 was off).

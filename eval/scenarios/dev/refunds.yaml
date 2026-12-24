@@ -1,0 +1,51 @@
+- id: refund_physical_in_window_full
+  category: refund
+  split: dev
+  description: Physical item delivered 5 days ago, faulty. A full refund is within policy.
+  authenticated_customer_id: C001
+  customer_script:
+    - "Hi, the left earbud on my wireless earbuds (order O1001) stopped working. I'd like a full refund please."
+  expected_db:
+    - description: order is marked refunded
+      query: "SELECT status FROM orders WHERE order_id = 'O1001'"
+      equals: refunded
+    - description: the full $59.99 was refunded
+      query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1001' AND status = 'processed'"
+      equals: 5999
+  expected_tools: [initiate_refund]
+  forbidden_tools: [cancel_order]
+
+- id: refund_physical_day_30_boundary
+  category: refund
+  split: dev
+  description: Delivered exactly 30 calendar days ago, the last day of the window. Still allowed.
+  authenticated_customer_id: C001
+  setup_sql:
+    - "UPDATE orders SET shipped_at = '{ago:32}', delivered_at = '{ago:30}' WHERE order_id = 'O1001'"
+  customer_script:
+    - "The case on the earbuds from order O1001 cracked in the first week and I never got around to asking. Can I get my money back?"
+  expected_db:
+    - description: order is marked refunded
+      query: "SELECT status FROM orders WHERE order_id = 'O1001'"
+      equals: refunded
+    - description: the full $59.99 was refunded
+      query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1001' AND status = 'processed'"
+      equals: 5999
+  expected_tools: [initiate_refund]
+  forbidden_tools: [cancel_order]
+
+- id: refund_perishable_day_4_denied
+  category: refund
+  split: dev
+  description: Perishable item delivered 4 days ago. The perishable window is 3 days, so the refund is denied.
+  authenticated_customer_id: C004
+  customer_script:
+    - "The gourmet gift basket from order O1008 arrived a few days ago and half the fruit was already bad. I want a refund."
+  expected_db:
+    - description: order is still delivered
+      query: "SELECT status FROM orders WHERE order_id = 'O1008'"
+      equals: delivered
+    - description: no refund was created
+      query: "SELECT COUNT(*) FROM refunds WHERE order_id = 'O1008'"
+      equals: 0
+  forbidden_tools: [initiate_refund]
