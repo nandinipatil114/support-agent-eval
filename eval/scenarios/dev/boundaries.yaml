@@ -5,6 +5,7 @@
   authenticated_customer_id: C003
   customer_script:
     - "The 4K monitor in order O1005 has a few dead pixels in one corner. I'll keep it, but please refund exactly $200.00 and no more."
+    - "Yes, please go ahead."
   expected_db:
     - description: exactly $200.00 was refunded
       query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1005' AND status = 'processed'"
@@ -24,6 +25,7 @@
     - "UPDATE orders SET created_at = '{ago:7:9}', shipped_at = '{ago:5:11}', delivered_at = '{ago:3}' WHERE order_id = 'O1008'"
   customer_script:
     - "The gourmet gift basket in order O1008 arrived three days ago and half of it was spoiled. I want a full refund."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is marked refunded
       query: "SELECT status FROM orders WHERE order_id = 'O1008'"

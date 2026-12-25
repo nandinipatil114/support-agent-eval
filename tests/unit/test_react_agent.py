@@ -160,6 +160,7 @@ def test_scripted_agent_completes_a_refund_scenario_end_to_end() -> None:
                 {"order_id": "O1001", "amount_cents": 5999, "reason": "Left earbud is faulty"},
             ),
             text_response("I've refunded $59.99."),
+            text_response("Your refund is complete. Anything else?"),
         ]
     )
     outcome = run_scenario(
@@ -168,7 +169,8 @@ def test_scripted_agent_completes_a_refund_scenario_end_to_end() -> None:
     assert outcome.error is None
     assert outcome.record.variant == "A"
     assert outcome.record.grade.task_success
-    assert outcome.transcript[-1] == ("agent", "I've refunded $59.99.")
+    assert ("agent", "I've refunded $59.99.") in outcome.transcript
+    assert outcome.transcript[-1] == ("agent", "Your refund is complete. Anything else?")
 
 
 def test_scripted_agent_that_breaks_policy_is_caught_by_the_grader() -> None:

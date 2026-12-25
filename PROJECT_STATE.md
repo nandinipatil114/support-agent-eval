@@ -146,3 +146,8 @@ state-diff grader, metrics module, scripted customer, first ~40 scenarios.
 - cli.py: added --agent react (builds ReActAgent(make_agent_model())).
 - Tests use ScriptedChatModel; 2 end-to-end scripted runs go through the real runner and grader.
 - NEXT: Step 3 OpenTelemetry spans; Step 4 timed dev-set runs and failure analysis.
+
+## Confirmation-line change verified
+- 18 dev scenarios now have a second customer line "Yes, please go ahead." (ambiguous 1, approvals 3,
+  boundaries 2, cancellations 4, refunds 8). Scripted-model tests must supply one extra reply
+  per extra customer turn.

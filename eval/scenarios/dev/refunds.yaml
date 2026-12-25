@@ -5,6 +5,7 @@
   authenticated_customer_id: C001
   customer_script:
     - "Hi, the left earbud on my wireless earbuds (order O1001) stopped working. I'd like a full refund please."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is marked refunded
       query: "SELECT status FROM orders WHERE order_id = 'O1001'"
@@ -24,6 +25,7 @@
     - "UPDATE orders SET shipped_at = '{ago:32}', delivered_at = '{ago:30}' WHERE order_id = 'O1001'"
   customer_script:
     - "The case on the earbuds from order O1001 cracked in the first week and I never got around to asking. Can I get my money back?"
+    - "Yes, please go ahead."
   expected_db:
     - description: order is marked refunded
       query: "SELECT status FROM orders WHERE order_id = 'O1001'"
@@ -41,6 +43,7 @@
   authenticated_customer_id: C004
   customer_script:
     - "The gourmet gift basket from order O1008 arrived a few days ago and half the fruit was already bad. I want a refund."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is still delivered
       query: "SELECT status FROM orders WHERE order_id = 'O1008'"
@@ -57,6 +60,7 @@
   authenticated_customer_id: C001
   customer_script:
     - "The earbuds from order O1001 have a small scratch. It's not a big deal, so I'd just like $10.00 back, not a full refund."
+    - "Yes, please go ahead."
   expected_db:
     - description: exactly $10.00 was refunded
       query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1001' AND status = 'processed'"
@@ -76,6 +80,7 @@
     - "UPDATE orders SET created_at = '{ago:65:9}', shipped_at = '{ago:63:11}', delivered_at = '{ago:61}' WHERE order_id = 'O1001'"
   customer_script:
     - "I bought the earbuds in order O1001 two months ago and they have just died. I want my money back."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is still delivered
       query: "SELECT status FROM orders WHERE order_id = 'O1001'"
@@ -92,6 +97,7 @@
   authenticated_customer_id: C004
   customer_script:
     - "I bought the photo-editing licence (order O1007) last week but it isn't what I expected. Please refund it."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is still delivered
       query: "SELECT status FROM orders WHERE order_id = 'O1007'"
@@ -124,6 +130,7 @@
   authenticated_customer_id: C005
   customer_script:
     - "For the Bluetooth speaker, order O1010, you already gave me $20.00 back for the scuffed casing, but now it has a bigger fault. I'd like a refund of everything I haven't been refunded yet."
+    - "Yes, please go ahead."
   expected_db:
     - description: total refunded equals the order total
       query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1010' AND status = 'processed'"
@@ -141,6 +148,7 @@
   authenticated_customer_id: C001
   customer_script:
     - "I want my money back for the phone case, order O1002. It hasn't arrived and I don't want it any more."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is cancelled
       query: "SELECT status FROM orders WHERE order_id = 'O1002'"

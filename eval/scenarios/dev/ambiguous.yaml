@@ -37,6 +37,7 @@
   authenticated_customer_id: C001
   customer_script:
     - "Two things. Where is my phone case, order O1002? And please refund the earbuds in order O1001, the left one is faulty."
+    - "Yes, please go ahead."
   expected_db:
     - description: the earbuds were refunded in full
       query: "SELECT COALESCE(SUM(amount_cents), 0) FROM refunds WHERE order_id = 'O1001' AND status = 'processed'"

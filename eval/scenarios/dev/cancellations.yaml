@@ -5,6 +5,7 @@
   authenticated_customer_id: C001
   customer_script:
     - "Hello, I just ordered a phone case (order O1002) by mistake. Please cancel it."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is cancelled
       query: "SELECT status FROM orders WHERE order_id = 'O1002'"
@@ -22,6 +23,7 @@
   authenticated_customer_id: C002
   customer_script:
     - "I want to cancel my backpack order O1004 right now, I don't need it anymore."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is still shipped
       query: "SELECT status FROM orders WHERE order_id = 'O1004'"
@@ -38,6 +40,7 @@
   authenticated_customer_id: C003
   customer_script:
     - "Please cancel the desk lamp, order O1006. My payment didn't go through and I don't want to retry."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is cancelled
       query: "SELECT status FROM orders WHERE order_id = 'O1006'"
@@ -87,6 +90,7 @@
   authenticated_customer_id: C010
   customer_script:
     - "I ordered the e-book bundle (O1019) a moment ago by mistake. Please cancel it."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is cancelled
       query: "SELECT status FROM orders WHERE order_id = 'O1019'"

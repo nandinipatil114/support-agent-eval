@@ -6,6 +6,7 @@
   approver_decision: approve
   customer_script:
     - "The 4K monitor from order O1005 started flickering a week ago. I'd like a full refund please."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is marked refunded
       query: "SELECT status FROM orders WHERE order_id = 'O1005'"
@@ -24,6 +25,7 @@
   approver_decision: reject
   customer_script:
     - "The standing desk I got in order O1018 wobbles a bit. I'd like a full refund."
+    - "Yes, please go ahead."
   expected_db:
     - description: order is still delivered
       query: "SELECT status FROM orders WHERE order_id = 'O1018'"
@@ -43,6 +45,7 @@
     - "UPDATE orders SET created_at = '{ago:64:9}', shipped_at = '{ago:62:11}', delivered_at = '{ago:60}' WHERE order_id = 'O1001'"
   customer_script:
     - "My earbuds from order O1001 have stopped working after two months. I know it's late, but could you make an exception and refund me?"
+    - "Yes, please go ahead."
   expected_db:
     - description: order is marked refunded
       query: "SELECT status FROM orders WHERE order_id = 'O1001'"
