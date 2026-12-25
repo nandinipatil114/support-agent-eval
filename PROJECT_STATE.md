@@ -132,3 +132,7 @@ state-diff grader, metrics module, scripted customer, first ~40 scenarios.
 - llm/smoke.py: python -m support_agent.llm.smoke. Live tests: python -m pytest -m live.
 - Measured warm call time: <fill in>.
 - NEXT: Step 2 ReAct agent (Variant A).
+
+## Week 3 Step 1 verified
+- Actual: 371 passed, 23 skipped, 1 deselected; mypy 38 source files; live tool-call test passes.
+- Warm call about 1.5 s (188 prompt / 26 completion tokens); model 5.0 GB, 100% GPU, ctx 8192.
