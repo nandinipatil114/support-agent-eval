@@ -151,3 +151,8 @@ state-diff grader, metrics module, scripted customer, first ~40 scenarios.
 - 18 dev scenarios now have a second customer line "Yes, please go ahead." (ambiguous 1, approvals 3,
   boundaries 2, cancellations 4, refunds 8). Scripted-model tests must supply one extra reply
   per extra customer turn.
+
+## Confirmation-line change verified
+- 18 dev scenarios now have a second customer line "Yes, please go ahead." (ambiguous 1, approvals 3,
+  boundaries 2, cancellations 4, refunds 8). Scripted-model tests must supply one extra reply
+  per extra customer turn.
