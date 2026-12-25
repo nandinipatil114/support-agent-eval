@@ -121,3 +121,14 @@ See requirements.txt (pydantic, pydantic-settings, pyyaml; dev: pytest, ruff, my
 ## Next step
 Week 2 (branch week-2-eval-harness): scenario YAML format, DB seeding per scenario,
 state-diff grader, metrics module, scripted customer, first ~40 scenarios.
+
+## Week 3 Step 1 done: LLM client, fakes, tool schemas
+- Branch: week-3-llm-agent (Week 2 merged to main, tag week-2).
+- DECISION: use the `ollama` Python client directly; langchain-ollama is NOT used.
+- llm/client.py: ChatModel protocol, OllamaChatModel (num_ctx=8192), LLMResponse, LLMError,
+  make_agent_model(), make_customer_model(), check_ollama().
+- llm/fakes.py: ScriptedChatModel, text_response, tool_response.
+- agents/tool_specs.py: TOOL_SPECS (9 schemas) + specs_for(names), shared by all variants.
+- llm/smoke.py: python -m support_agent.llm.smoke. Live tests: python -m pytest -m live.
+- Measured warm call time: <fill in>.
+- NEXT: Step 2 ReAct agent (Variant A).
