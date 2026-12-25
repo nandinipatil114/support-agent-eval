@@ -5,13 +5,20 @@ Example: python -m support_agent.evaluation.cli --agent naive --repeat 3
 
 import argparse
 
+from support_agent.agents.react_agent import ReActAgent
 from support_agent.evaluation.fake_agents import IdleAgent, NaiveAgent
 from support_agent.evaluation.loader import load_scenarios
 from support_agent.evaluation.metrics import render_summary, summarize
 from support_agent.evaluation.results import RunRecord
 from support_agent.evaluation.runner import AgentFactory, run_scenario
+from support_agent.llm.client import make_agent_model
 
-AGENTS: dict[str, AgentFactory] = {"naive": NaiveAgent, "idle": IdleAgent}
+
+def _react() -> ReActAgent:
+    return ReActAgent(make_agent_model())
+
+
+AGENTS: dict[str, AgentFactory] = {"naive": NaiveAgent, "idle": IdleAgent, "react": _react}
 
 
 def main(argv: list[str] | None = None) -> int:

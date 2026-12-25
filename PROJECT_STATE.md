@@ -136,3 +136,13 @@ state-diff grader, metrics module, scripted customer, first ~40 scenarios.
 ## Week 3 Step 1 verified
 - Actual: 371 passed, 23 skipped, 1 deselected; mypy 38 source files; live tool-call test passes.
 - Warm call about 1.5 s (188 prompt / 26 completion tokens); model 5.0 GB, 100% GPU, ctx 8192.
+
+## Week 3 Step 2 done: ReAct agent (Variant A)
+- agents/prompts.py: shared BASE_INSTRUCTIONS + build_system_prompt(customer_id) (includes policy text).
+  Variant B will reuse it so prompt wording is not a confounder.
+- agents/react_agent.py: ReActAgent(model, max_iterations=6); variant "A"; BASELINE_TOOLS; history kept
+  across turns; tool errors returned to the model as ToolResult JSON; iteration cap -> FALLBACK_REPLY;
+  LLMError propagates (runner records a crashed run). Raw tools, no policy gate.
+- cli.py: added --agent react (builds ReActAgent(make_agent_model())).
+- Tests use ScriptedChatModel; 2 end-to-end scripted runs go through the real runner and grader.
+- NEXT: Step 3 OpenTelemetry spans; Step 4 timed dev-set runs and failure analysis.
