@@ -96,7 +96,10 @@ def test_unknown_tool_becomes_an_error_the_model_can_read(toolbox: RecordingTool
 
 def test_bad_arguments_do_not_crash_the_loop(toolbox: RecordingToolbox) -> None:
     model = ScriptedChatModel(
-        [tool_response("get_order_details", {"id": "O1001"}), text_response("Could not look it up.")]
+        [
+            tool_response("get_order_details", {"id": "O1001"}),
+            text_response("Could not look it up."),
+        ]
     )
     turn = ReActAgent(model).respond("status", toolbox)
     assert turn.text == "Could not look it up."
